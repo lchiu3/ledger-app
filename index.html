@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Road to Rich — Money Reminders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAE9E4;
+    --surface:#FFFFFF;
+    --surface-soft:#F3F2ED;
+    --ink:#181914;
+    --ink-secondary:#89897F;
+    --ink-faint:#B7B6AB;
+    --hairline:rgba(20,20,10,0.07);
+    --hairline-strong:rgba(20,20,10,0.12);
+    --lime:#DCF25A;
+    --lime-text:#3C4600;
+    --radius-lg:24px;
+    --radius-md:16px;
+    --radius-sm:12px;
+
+    --coral-1:#FFC9AE; --coral-2:#FF8A5E; --coral-3:#D9502A;
+    --green-1:#CFEBAE; --green-2:#7BC468; --green-3:#2F7D3A;
+    --blue-1:#C6DBFA;  --blue-2:#6FA0EE;  --blue-3:#2E5FCB;
+    --amber-1:#FFE3AE; --amber-2:#F5B24A; --amber-3:#C97A12;
+    --violet-1:#DCD1F7; --violet-2:#A98CEE; --violet-3:#6B45C9;
+
+    --done:#2F9E52;
+    --overdue:#E14B3D;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
+  body{
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding-bottom:110px;
+  }
+  #app{width:100%;max-width:460px;position:relative;padding:0 16px;}
+
+  header{padding:26px 4px 6px;display:flex;align-items:flex-start;justify-content:space-between;}
+  .title-block .eyebrow{
+    font-size:12px;font-weight:500;letter-spacing:0.02em;
+    color:var(--ink-secondary);margin:0 0 2px;
+  }
+  h1{font-size:28px;font-weight:700;margin:0;letter-spacing:-0.02em;outline:none;border-radius:6px;padding:2px 4px;margin-left:-4px;}
+  h1:focus{background:var(--surface-soft);box-shadow:0 0 0 2px var(--hairline-strong);}
+  h1:empty:before{content:"Untitled"; color:var(--ink-faint);}
+  .top-actions{display:flex;gap:8px;margin-top:4px;}
+  .round-btn{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--surface);border:1px solid var(--hairline);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;cursor:pointer;color:var(--ink);
+  }
+  .round-btn.on{background:var(--lime);color:var(--lime-text);border-color:transparent;}
+
+  /* hero cards */
+  .hero-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    margin:14px 0 6px;
+  }
+  .hero-card{
+    border-radius:var(--radius-lg);
+    padding:18px 16px;
+    min-height:150px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    position:relative;
+    overflow:hidden;
+    color:#0E1400;
+  }
+  .hero-card.green{background:radial-gradient(120% 140% at 20% 0%, var(--green-1), var(--green-2) 55%, var(--green-3) 100%);}
+  .hero-card.amber{background:radial-gradient(120% 140% at 80% 0%, var(--amber-1), var(--amber-2) 55%, var(--amber-3) 100%);}
+  .hero-label{font-size:12.5px;font-weight:600;opacity:0.75;}
+  .hero-number{font-size:40px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;}
+  .hero-sub{font-size:12px;font-weight:500;opacity:0.8;}
+
+  /* pills */
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:4px 10px;border-radius:20px;
+    font-size:11px;font-weight:600;
+    background:var(--surface-soft);color:var(--ink-secondary);
+    white-space:nowrap;
+  }
+  .pill.lime{background:var(--lime);color:var(--lime-text);}
+  .pill.overdue{background:#FBDCD6;color:var(--overdue);}
+  .pill.done{background:#D8F0DD;color:var(--done);}
+
+  /* month nav */
+  .month-nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 2px 10px;
+  }
+  .month-title{font-size:18px;font-weight:700;letter-spacing:-0.01em;}
+  .nav-btn{
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--hairline);background:var(--surface);
+    color:var(--ink);display:flex;align-items:center;justify-content:center;
+    font-size:15px;cursor:pointer;
+  }
+  .nav-btn:active{background:var(--surface-soft);}
+  .today-chip{
+    font-size:11px;font-weight:600;color:var(--ink);
+    background:var(--surface);border:1px solid var(--hairline);
+    border-radius:20px;padding:6px 12px;cursor:pointer;
+  }
+
+  .weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:6px;}
+  .weekdays div{text-align:center;font-size:11px;font-weight:600;color:var(--ink-faint);padding:4px 0;}
+
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .cell{
+    position:relative;aspect-ratio:1/1;border-radius:var(--radius-sm);
+    background:var(--surface);border:1px solid transparent;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding-top:7px;cursor:pointer;
+  }
+  .cell.empty{background:transparent;cursor:default;}
+  .cell:active{background:var(--surface-soft);}
+  .cell .num{font-size:13px;font-weight:600;color:var(--ink-secondary);}
+  .cell.today{border-color:var(--ink);}
+  .cell.today .num{color:var(--ink);}
+  .cell.selected{background:var(--surface-soft);border-color:var(--hairline-strong);}
+  .ticks{position:absolute;bottom:6px;left:6px;right:6px;display:flex;gap:3px;justify-content:center;flex-wrap:wrap;}
+  .tick{width:5px;height:5px;border-radius:50%;}
+  .status-badge{
+    position:absolute;top:3px;right:3px;
+    width:14px;height:14px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:9px;font-weight:700;color:#fff;
+  }
+  .status-badge.done{background:var(--done);}
+  .status-badge.overdue{background:var(--overdue);}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px;padding:16px 2px 4px;}
+
+  .section-label{font-size:13px;font-weight:700;padding:26px 2px 8px;letter-spacing:-0.01em;}
+  .upcoming-list{display:flex;flex-direction:column;gap:8px;}
+  .up-row{
+    display:flex;align-items:center;gap:12px;
+    background:var(--surface);border-radius:var(--radius-md);
+    padding:12px 14px;
+  }
+  .up-icon{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;color:#fff;
+  }
+  .up-body{flex:1;min-width:0;}
+  .up-label{font-size:14px;font-weight:600;}
+  .up-meta{font-size:11.5px;color:var(--ink-secondary);margin-top:2px;}
+  .empty-state{padding:30px 4px;text-align:center;color:var(--ink-faint);font-size:13px;}
+
+  .fab{
+    position:fixed;bottom:26px;right:50%;transform:translateX(214px);
+    width:56px;height:56px;border-radius:50%;
+    background:var(--ink);color:var(--lime);
+    font-size:26px;border:none;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    cursor:pointer;z-index:40;
+  }
+  @media (max-width:460px){ .fab{right:20px;transform:none;} }
+  .fab:active{opacity:0.85;}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,20,15,0.35);
+    display:none;align-items:flex-end;justify-content:center;z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .sheet{
+    width:100%;max-width:460px;background:#F7F6F1;
+    border-top-left-radius:24px;border-top-right-radius:24px;
+    padding:10px 20px 28px;max-height:85vh;overflow-y:auto;
+  }
+  .sheet-handle{width:36px;height:4px;border-radius:3px;background:var(--hairline-strong);margin:8px auto 16px;}
+  .sheet-title{font-size:18px;font-weight:700;margin-bottom:16px;letter-spacing:-0.01em;}
+
+  .rem-row{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:8px;}
+  .rem-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .rem-body{flex:1;min-width:0;}
+  .rem-label{font-size:14px;font-weight:600;}
+  .rem-note{font-size:11.5px;color:var(--ink-secondary);margin-top:2px;}
+  .rem-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .icon-btn{
+    width:32px;height:32px;border-radius:10px;border:1px solid var(--hairline);
+    background:transparent;color:var(--ink-secondary);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;
+  }
+  .check-btn{
+    width:32px;height:32px;border-radius:10px;border:1px solid var(--hairline);
+    background:transparent;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:14px;color:var(--ink-faint);
+  }
+  .check-btn.checked{background:#D8F0DD;border-color:transparent;color:var(--done);}
+
+  .btn{
+    width:100%;padding:13px;border-radius:14px;border:1px solid var(--hairline);
+    background:var(--surface);color:var(--ink);font-family:'Inter',sans-serif;
+    font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;
+  }
+  .btn.primary{background:var(--ink);color:var(--lime);border:none;}
+  .btn.danger{background:#FBDCD6;color:var(--overdue);border:none;}
+  .btn:active{opacity:0.85;}
+
+  label.field-label{display:block;font-size:11px;font-weight:700;letter-spacing:0.02em;text-transform:uppercase;color:var(--ink-secondary);margin:14px 0 6px;}
+  select,input[type=text],input[type=number]{
+    width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--hairline-strong);
+    background:var(--surface);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;
+  }
+  select:focus,input:focus{outline:2px solid var(--ink);outline-offset:1px;}
+  .type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .type-opt{
+    border:1px solid var(--hairline-strong);border-radius:12px;padding:10px;text-align:left;
+    background:var(--surface);color:var(--ink-secondary);font-size:12.5px;cursor:pointer;
+    display:flex;align-items:center;gap:8px;
+  }
+  .type-opt .d{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .type-opt.active{border-color:var(--ink);background:var(--surface);color:var(--ink);font-weight:600;}
+
+  .dow-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .dow-btn{
+    aspect-ratio:1/1;border-radius:10px;border:1px solid var(--hairline-strong);
+    background:var(--surface);color:var(--ink-secondary);font-size:12px;font-weight:600;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .dow-btn.active{background:var(--ink);color:var(--lime);border-color:transparent;}
+
+  .notice-banner{
+    background:var(--surface);border-radius:var(--radius-md);
+    padding:12px 14px;margin:12px 0 0;font-size:12.5px;color:var(--ink-secondary);
+    display:flex;align-items:flex-start;gap:10px;
+  }
+  ::-webkit-scrollbar{width:0;height:0;}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Road to Rich">
+<meta name="theme-color" content="#EAE9E4">
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="title-block">
+      <p class="eyebrow">Money reminders</p>
+      <h1 id="appTitle" contenteditable="true" spellcheck="false">Road to Rich</h1>
+    </div>
+    <div class="top-actions">
+      <button class="round-btn" id="bellBtn" title="Daily alerts" aria-label="Toggle daily alerts">&#128276;</button>
+    </div>
+  </header>
+
+  <div class="hero-grid">
+    <div class="hero-card green">
+      <div class="hero-label">This month</div>
+      <div>
+        <div class="hero-number" id="doneCount">0/0</div>
+        <div class="hero-sub" id="doneSub">handled</div>
+      </div>
+    </div>
+    <div class="hero-card amber">
+      <div class="hero-label">Next up</div>
+      <div>
+        <div class="hero-number" id="nextDays">–</div>
+        <div class="hero-sub" id="nextLabel">Nothing scheduled</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="noticeBanner"></div>
+
+  <div class="month-nav">
+    <button class="nav-btn" id="prevBtn" aria-label="Previous month">‹</button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+      <div class="month-title" id="monthTitle"></div>
+      <button class="today-chip" id="todayBtn">Today</button>
+    </div>
+    <button class="nav-btn" id="nextBtn" aria-label="Next month">›</button>
+  </div>
+
+  <div class="weekdays"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="legend" id="legend"></div>
+
+  <p class="section-label">Coming up</p>
+  <div class="upcoming-list" id="upcomingList"></div>
+
+</div>
+
+<button class="fab" id="fabAdd" aria-label="Add reminder">+</button>
+
+<div class="overlay" id="dayOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="daySheetTitle"></div>
+    <div id="dayRemList"></div>
+    <button class="btn" id="addOnDayBtn">+ Add reminder on this day</button>
+  </div>
+</div>
+
+<div class="overlay" id="formOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="formTitle">New reminder</div>
+    <label class="field-label">Type</label>
+    <div class="type-grid" id="typeGrid"></div>
+    <label class="field-label">Label</label>
+    <input type="text" id="fLabel" placeholder="e.g. Cathay credit card">
+
+    <label class="field-label">Repeats</label>
+    <div class="type-grid" id="freqGrid"></div>
+
+    <div id="fieldDow" style="display:none;">
+      <label class="field-label">Day of week</label>
+      <div class="dow-grid" id="dowGrid"></div>
+    </div>
+
+    <div id="fieldMonth" style="display:none;">
+      <label class="field-label" id="monthFieldLabel">Month</label>
+      <select id="fMonth"></select>
+    </div>
+
+    <div id="fieldDay">
+      <label class="field-label" id="dayFieldLabel">Day of month</label>
+      <input type="number" id="fDay" min="1" max="31" placeholder="1–31">
+    </div>
+
+    <label class="field-label">Amount / note (optional)</label>
+    <input type="text" id="fNote" placeholder="e.g. NT$15,000 or 20% of salary">
+    <button class="btn primary" id="saveBtn">Save reminder</button>
+    <button class="btn danger" id="deleteBtn" style="display:none;">Delete reminder</button>
+    <button class="btn" id="cancelBtn">Cancel</button>
+  </div>
+</div>
+
+<script>
+const TYPES = {
+  credit_card:    { label:"Credit card payment",  solid:"var(--coral-3)",  bg:"linear-gradient(135deg,var(--coral-1),var(--coral-2))" },
+  tw_stock:       { label:"TW stock investment",  solid:"var(--green-3)",  bg:"linear-gradient(135deg,var(--green-1),var(--green-2))" },
+  us_stock:       { label:"US stock investment",  solid:"var(--blue-3)",   bg:"linear-gradient(135deg,var(--blue-1),var(--blue-2))" },
+  salary_transfer:{ label:"Salary transfer",      solid:"var(--amber-3)",  bg:"linear-gradient(135deg,var(--amber-1),var(--amber-2))" },
+  custom:         { label:"Custom",               solid:"var(--violet-3)", bg:"linear-gradient(135deg,var(--violet-1),var(--violet-2))" }
+};
+
+const FREQS = {
+  weekly:    { label:"Weekly" },
+  monthly:   { label:"Monthly" },
+  bimonthly: { label:"Bi-monthly" },
+  yearly:    { label:"Yearly" }
+};
+const DOW_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function freqLabel(r){
+  switch(r.frequency){
+    case 'weekly': return `Weekly · ${DOW_NAMES[r.dayOfWeek]}`;
+    case 'bimonthly': return `Every 2 months`;
+    case 'yearly': return `Yearly · ${MONTH_NAMES[r.month-1].slice(0,3)} ${r.day}`;
+    case 'monthly':
+    default: return `Monthly · day ${r.day}`;
+  }
+}
+
+let reminders = [];
+let completions = {};
+let viewYear, viewMonth;
+let selectedDateKey = null;
+let editingId = null;
+let pendingDay = null;
+let notifState = { enabled:false, lastNotified:null };
+
+const today = new Date();
+viewYear = today.getFullYear();
+viewMonth = today.getMonth();
+
+function defaultReminders(){
+  return [
+    { id: crypto.randomUUID(), type:"credit_card", label:"Credit card payment", frequency:"monthly", day:20, note:"" },
+    { id: crypto.randomUUID(), type:"tw_stock", label:"TW stock investment", frequency:"monthly", day:1, note:"" },
+    { id: crypto.randomUUID(), type:"us_stock", label:"US stock investment", frequency:"monthly", day:15, note:"" },
+    { id: crypto.randomUUID(), type:"salary_transfer", label:"Salary transfer", frequency:"monthly", day:10, note:"" }
+  ];
+}
+
+/* ---------- storage (plain localStorage — works on any hosted site) ---------- */
+function prefGet(key){
+  try{ return localStorage.getItem('ledger:'+key); }catch(e){ return null; }
+}
+function prefSet(key, value){
+  try{ localStorage.setItem('ledger:'+key, value); }catch(e){}
+}
+
+async function loadData(){
+  const rRaw = prefGet('reminders');
+  reminders = rRaw ? JSON.parse(rRaw) : defaultReminders();
+  if(!rRaw){ prefSet('reminders', JSON.stringify(reminders)); }
+
+  const cRaw = prefGet('completions');
+  completions = cRaw ? JSON.parse(cRaw) : {};
+
+  const nRaw = prefGet('notifState');
+  notifState = nRaw ? JSON.parse(nRaw) : { enabled:false, lastNotified:null };
+
+  const titleEl = document.getElementById('appTitle');
+  const savedTitle = prefGet('appTitle');
+  if(savedTitle){ titleEl.textContent = savedTitle; }
+  titleEl.addEventListener('blur', ()=>{
+    const val = titleEl.textContent.trim();
+    if(val){ prefSet('appTitle', val); }
+    else{ titleEl.textContent = prefGet('appTitle') || 'Road to Rich'; }
+  });
+  titleEl.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); titleEl.blur(); }
+  });
+
+  renderAll();
+  updateBellUI();
+  checkAndNotify();
+  setInterval(checkAndNotify, 60*60*1000); // re-check hourly while the app stays open
+}
+
+async function saveReminders(){ prefSet('reminders', JSON.stringify(reminders)); }
+async function saveCompletions(){ prefSet('completions', JSON.stringify(completions)); }
+async function saveNotifState(){ prefSet('notifState', JSON.stringify(notifState)); }
+
+/* ---------- notifications (browser Notification API) ----------
+   Important limitation: this only fires while Road to Rich is open in a browser
+   tab or running as an installed home-screen app in the foreground/recently
+   used. Unlike the native iOS version, a plain web app cannot wake itself up
+   in the background on a fixed daily schedule — so open Road to Rich at least once
+   a day for this to reliably catch overdue items. */
+function syncReminderNotifications(){ /* no native per-item scheduling on web; see checkAndNotify() */ }
+async function scheduleAllNotifications(){ /* no-op on web; kept so call sites don't need changes */ }
+
+function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
+function clampDay(day, y, m){ return Math.min(day, daysInMonth(y,m)); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function dateKey(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
+function monthKey(y,m){ return `${y}-${pad(m+1)}`; }
+
+// Does reminder r fall on calendar date y-m-d, given its frequency?
+function occursOn(r, y, m, d){
+  switch(r.frequency){
+    case 'weekly': {
+      const dow = new Date(y, m, d).getDay();
+      return dow === r.dayOfWeek;
+    }
+    case 'bimonthly': {
+      if(clampDay(r.day, y, m) !== d) return false;
+      const anchorIdx = (r.anchorMonth || 1) - 1; // 0-indexed
+      return (((m - anchorIdx) % 2) + 2) % 2 === 0;
+    }
+    case 'yearly':
+      return (m === (r.month - 1)) && clampDay(r.day, y, m) === d;
+    case 'monthly':
+    default:
+      return clampDay(r.day, y, m) === d;
+  }
+}
+function remindersOnDay(y,m,d){ return reminders.filter(r => occursOn(r,y,m,d)); }
+
+// Completion is tracked per exact occurrence date (not per month) so a weekly
+// reminder's multiple occurrences within a month can be checked off independently.
+function isDone(r, y, m, d){ const dk = dateKey(y,m,d); return !!(completions[dk] && completions[dk][r.id]); }
+function toggleDone(r, y, m, d){
+  const dk = dateKey(y,m,d);
+  if(!completions[dk]) completions[dk] = {};
+  completions[dk][r.id] = !completions[dk][r.id];
+  saveCompletions();
+  syncReminderNotifications(r);
+}
+function occurrencesInMonth(y,m){
+  const list = [];
+  const numDays = daysInMonth(y,m);
+  for(let d=1; d<=numDays; d++){
+    reminders.forEach(r=>{ if(occursOn(r,y,m,d)) list.push({ r, day:d }); });
+  }
+  return list;
+}
+
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+function dayStatus(y,m,d,dayRems){
+  if(!dayRems.length) return null;
+  const allDone = dayRems.every(r=>isDone(r,y,m,d));
+  if(allDone) return 'done';
+  const cellDate = new Date(y,m,d);
+  if(cellDate < startOfDay(today)) return 'overdue';
+  return null;
+}
+
+function renderAll(){
+  renderMonthTitle();
+  renderGrid();
+  renderLegend();
+  renderHero();
+  renderUpcoming();
+  if(selectedDateKey) renderDaySheetContent();
+}
+
+function renderMonthTitle(){
+  document.getElementById('monthTitle').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+}
+
+function renderLegend(){
+  const usedTypes = [...new Set(reminders.map(r=>r.type))];
+  const el = document.getElementById('legend');
+  el.innerHTML = usedTypes.map(t=>{
+    const meta = TYPES[t] || TYPES.custom;
+    return `<span class="pill"><span style="width:7px;height:7px;border-radius:50%;background:${meta.solid};display:inline-block;"></span>${meta.label}</span>`;
+  }).join('') + `<span class="pill done">Done</span><span class="pill overdue">Overdue</span>`;
+}
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+  const numDays = daysInMonth(viewYear, viewMonth);
+  const isThisMonth = (viewYear === today.getFullYear() && viewMonth === today.getMonth());
+
+  for(let i=0;i<firstDow;i++){
+    const div = document.createElement('div');
+    div.className = 'cell empty';
+    grid.appendChild(div);
+  }
+  for(let d=1; d<=numDays; d++){
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const dk = dateKey(viewYear, viewMonth, d);
+    if(isThisMonth && d === today.getDate()) cell.classList.add('today');
+    if(dk === selectedDateKey) cell.classList.add('selected');
+
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = d;
+    cell.appendChild(num);
+
+    const dayRems = remindersOnDay(viewYear, viewMonth, d);
+    if(dayRems.length){
+      const ticks = document.createElement('div');
+      ticks.className = 'ticks';
+      dayRems.slice(0,5).forEach(r=>{
+        const meta = TYPES[r.type] || TYPES.custom;
+        const t = document.createElement('div');
+        t.className = 'tick';
+        t.style.background = meta.solid;
+        t.style.opacity = isDone(r, viewYear, viewMonth, d) ? 0.35 : 1;
+        ticks.appendChild(t);
+      });
+      cell.appendChild(ticks);
+
+      const status = dayStatus(viewYear, viewMonth, d, dayRems);
+      if(status){
+        const badge = document.createElement('div');
+        badge.className = 'status-badge ' + status;
+        badge.textContent = status === 'done' ? '✓' : '!';
+        cell.appendChild(badge);
+      }
+    }
+
+    cell.addEventListener('click', ()=> openDaySheet(d));
+    grid.appendChild(cell);
+  }
+}
+
+function renderHero(){
+  const occ = occurrencesInMonth(today.getFullYear(), today.getMonth());
+  const total = occ.length;
+  const doneN = occ.filter(o=>isDone(o.r, today.getFullYear(), today.getMonth(), o.day)).length;
+  document.getElementById('doneCount').textContent = `${doneN}/${total}`;
+  document.getElementById('doneSub').textContent = total===0 ? 'no reminders yet' : (doneN===total ? 'all handled' : `${total-doneN} pending`);
+
+  const upcoming = getUpcoming(1);
+  if(upcoming.length){
+    const u = upcoming[0];
+    document.getElementById('nextDays').textContent = u.daysAway === 0 ? 'Today' : u.daysAway;
+    document.getElementById('nextLabel').textContent = u.r.label + (u.daysAway>0 ? ` · ${u.dateLabel}` : '');
+  }else{
+    document.getElementById('nextDays').textContent = '–';
+    document.getElementById('nextLabel').textContent = 'Nothing scheduled';
+  }
+}
+
+function getUpcoming(limit){
+  const list = [];
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  for(let offset=0; offset<60; offset++){
+    const d = new Date(start);
+    d.setDate(start.getDate()+offset);
+    const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    const dayRems = remindersOnDay(y,m,day);
+    dayRems.forEach(r=>{
+      if(offset===0 && isDone(r,y,m,day)) return;
+      list.push({ r, daysAway: offset, dateLabel: `${MONTH_NAMES[m].slice(0,3)} ${day}`, y, m, day });
+    });
+    if(list.length >= limit) break;
+  }
+  return list.slice(0, limit);
+}
+
+// Looks back over the last 60 days for any occurrence that's passed and still unchecked.
+function getOverdueUnchecked(){
+  const list = [];
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  for(let offset=1; offset<=60; offset++){
+    const d = new Date(start);
+    d.setDate(start.getDate()-offset);
+    const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    reminders.forEach(r=>{
+      if(occursOn(r,y,m,day) && !isDone(r,y,m,day)){
+        list.push({ r, y, m, day });
+      }
+    });
+  }
+  return list;
+}
+
+function renderUpcoming(){
+  const list = getUpcoming(6);
+  const el = document.getElementById('upcomingList');
+  if(!list.length){
+    el.innerHTML = `<div class="empty-state">Nothing on the horizon. Tap + to set up a reminder.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(u=>{
+    const meta = TYPES[u.r.type] || TYPES.custom;
+    const dayWord = u.daysAway === 0 ? 'Today' : u.daysAway === 1 ? 'Tomorrow' : u.dateLabel;
+    const pillClass = u.daysAway === 0 ? 'pill lime' : 'pill';
+    return `<div class="up-row">
+      <div class="up-icon" style="background:${meta.bg}"></div>
+      <div class="up-body">
+        <div class="up-label">${escapeHtml(u.r.label)}</div>
+        <div class="up-meta">${meta.label} · ${freqLabel(u.r)}${u.r.note ? ' · '+escapeHtml(u.r.note) : ''}</div>
+      </div>
+      <span class="${pillClass}">${dayWord}</span>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  viewMonth--; if(viewMonth<0){ viewMonth=11; viewYear--; }
+  selectedDateKey = null; renderAll();
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  viewMonth++; if(viewMonth>11){ viewMonth=0; viewYear++; }
+  selectedDateKey = null; renderAll();
+});
+document.getElementById('todayBtn').addEventListener('click', ()=>{
+  viewYear = today.getFullYear(); viewMonth = today.getMonth();
+  selectedDateKey = null; renderAll();
+});
+
+function openDaySheet(d){
+  selectedDateKey = dateKey(viewYear, viewMonth, d);
+  pendingDay = d;
+  renderGrid();
+  renderDaySheetContent();
+  document.getElementById('dayOverlay').classList.add('show');
+}
+function closeDaySheet(){
+  document.getElementById('dayOverlay').classList.remove('show');
+  selectedDateKey = null;
+  renderGrid();
+}
+
+function renderDaySheetContent(){
+  const parts = selectedDateKey.split('-');
+  const y = +parts[0], m = +parts[1]-1, d = +parts[2];
+  document.getElementById('daySheetTitle').textContent = `${MONTH_NAMES[m]} ${d}, ${y}`;
+  const dayRems = remindersOnDay(y,m,d);
+  const el = document.getElementById('dayRemList');
+  if(!dayRems.length){
+    el.innerHTML = `<div class="empty-state" style="padding:14px 0;">No reminders on this day.</div>`;
+    return;
+  }
+  el.innerHTML = dayRems.map(r=>{
+    const meta = TYPES[r.type] || TYPES.custom;
+    const done = isDone(r,y,m,d);
+    return `<div class="rem-row">
+      <span class="rem-dot" style="background:${meta.solid}"></span>
+      <div class="rem-body">
+        <div class="rem-label">${escapeHtml(r.label)}</div>
+        <div class="rem-note">${meta.label} · ${freqLabel(r)}${r.note ? ' · '+escapeHtml(r.note) : ''}</div>
+      </div>
+      <div class="rem-actions">
+        <button class="check-btn ${done?'checked':''}" data-id="${r.id}" data-y="${y}" data-m="${m}" data-d="${d}" title="Mark done">✓</button>
+        <button class="icon-btn" data-edit="${r.id}" title="Edit">✎</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('.check-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const r = reminders.find(x=>x.id===btn.dataset.id);
+      toggleDone(r, +btn.dataset.y, +btn.dataset.m, +btn.dataset.d);
+      renderAll();
+    });
+  });
+  el.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openForm(btn.dataset.edit));
+  });
+}
+
+document.getElementById('dayOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'dayOverlay') closeDaySheet(); });
+document.getElementById('addOnDayBtn').addEventListener('click', ()=>{ openForm(null, pendingDay); });
+
+let selectedType = 'credit_card';
+let selectedFreq = 'monthly';
+let selectedDow = today.getDay();
+
+function renderTypeGrid(){
+  const grid = document.getElementById('typeGrid');
+  grid.innerHTML = Object.entries(TYPES).map(([key,meta])=>{
+    return `<div class="type-opt ${key===selectedType?'active':''}" data-type="${key}">
+      <span class="d" style="background:${meta.solid}"></span>${meta.label}
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.type-opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      selectedType = opt.dataset.type;
+      if(!editingId){ document.getElementById('fLabel').value = TYPES[selectedType].label; }
+      renderTypeGrid();
+    });
+  });
+}
+
+function renderFreqGrid(){
+  const grid = document.getElementById('freqGrid');
+  grid.innerHTML = Object.entries(FREQS).map(([key,meta])=>{
+    return `<div class="type-opt ${key===selectedFreq?'active':''}" data-freq="${key}">${meta.label}</div>`;
+  }).join('');
+  grid.querySelectorAll('.type-opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      selectedFreq = opt.dataset.freq;
+      renderFreqGrid();
+      updateFreqFieldsVisibility();
+    });
+  });
+}
+
+function renderDowGrid(){
+  const grid = document.getElementById('dowGrid');
+  grid.innerHTML = DOW_NAMES.map((name,i)=>{
+    return `<div class="dow-btn ${i===selectedDow?'active':''}" data-dow="${i}">${name[0]}</div>`;
+  }).join('');
+  grid.querySelectorAll('.dow-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      selectedDow = parseInt(btn.dataset.dow, 10);
+      renderDowGrid();
+    });
+  });
+}
+
+function populateMonthSelect(){
+  const sel = document.getElementById('fMonth');
+  sel.innerHTML = MONTH_NAMES.map((name,i)=>`<option value="${i+1}">${name}</option>`).join('');
+}
+
+function updateFreqFieldsVisibility(){
+  const dowField = document.getElementById('fieldDow');
+  const monthField = document.getElementById('fieldMonth');
+  const dayField = document.getElementById('fieldDay');
+  const monthLabel = document.getElementById('monthFieldLabel');
+  const dayLabel = document.getElementById('dayFieldLabel');
+
+  dowField.style.display = selectedFreq === 'weekly' ? 'block' : 'none';
+  dayField.style.display = selectedFreq === 'weekly' ? 'none' : 'block';
+  monthField.style.display = (selectedFreq === 'bimonthly' || selectedFreq === 'yearly') ? 'block' : 'none';
+  monthLabel.textContent = selectedFreq === 'bimonthly' ? 'Starting month' : 'Month';
+  dayLabel.textContent = selectedFreq === 'yearly' ? 'Day' : 'Day of month';
+}
+
+function openForm(id, prefillDay){
+  editingId = id;
+  const formTitle = document.getElementById('formTitle');
+  const deleteBtn = document.getElementById('deleteBtn');
+  populateMonthSelect();
+
+  if(id){
+    const r = reminders.find(x=>x.id===id);
+    selectedType = r.type;
+    selectedFreq = r.frequency || 'monthly';
+    selectedDow = (typeof r.dayOfWeek === 'number') ? r.dayOfWeek : today.getDay();
+    document.getElementById('fLabel').value = r.label;
+    document.getElementById('fDay').value = r.day || (prefillDay || today.getDate());
+    document.getElementById('fMonth').value = r.month || r.anchorMonth || (today.getMonth()+1);
+    document.getElementById('fNote').value = r.note || '';
+    formTitle.textContent = 'Edit reminder';
+    deleteBtn.style.display = 'block';
+  }else{
+    selectedType = 'credit_card';
+    selectedFreq = 'monthly';
+    selectedDow = today.getDay();
+    document.getElementById('fLabel').value = TYPES[selectedType].label;
+    document.getElementById('fDay').value = prefillDay || (pendingDay || today.getDate());
+    document.getElementById('fMonth').value = today.getMonth()+1;
+    document.getElementById('fNote').value = '';
+    formTitle.textContent = 'New reminder';
+    deleteBtn.style.display = 'none';
+  }
+  renderTypeGrid();
+  renderFreqGrid();
+  renderDowGrid();
+  updateFreqFieldsVisibility();
+  document.getElementById('formOverlay').classList.add('show');
+}
+function closeForm(){ document.getElementById('formOverlay').classList.remove('show'); editingId = null; }
+
+document.getElementById('fabAdd').addEventListener('click', ()=> openForm(null, null));
+document.getElementById('cancelBtn').addEventListener('click', closeForm);
+document.getElementById('formOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'formOverlay') closeForm(); });
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const label = document.getElementById('fLabel').value.trim() || TYPES[selectedType].label;
+  const note = document.getElementById('fNote').value.trim();
+
+  let dayVal = parseInt(document.getElementById('fDay').value, 10);
+  if(!dayVal || dayVal < 1) dayVal = 1;
+  if(dayVal > 31) dayVal = 31;
+  const monthVal = parseInt(document.getElementById('fMonth').value, 10) || (today.getMonth()+1);
+
+  const base = { type:selectedType, label, note, frequency:selectedFreq };
+  let freqFields = {};
+  if(selectedFreq === 'weekly'){
+    freqFields = { dayOfWeek: selectedDow };
+  }else if(selectedFreq === 'bimonthly'){
+    freqFields = { day: dayVal, anchorMonth: monthVal };
+  }else if(selectedFreq === 'yearly'){
+    freqFields = { day: dayVal, month: monthVal };
+  }else{
+    freqFields = { day: dayVal };
+  }
+
+  let savedReminder;
+  if(editingId){
+    savedReminder = reminders.find(x=>x.id===editingId);
+    delete savedReminder.dayOfWeek;
+    delete savedReminder.anchorMonth;
+    delete savedReminder.month;
+    delete savedReminder.day;
+    Object.assign(savedReminder, base, freqFields);
+  }else{
+    savedReminder = { id: crypto.randomUUID(), ...base, ...freqFields };
+    reminders.push(savedReminder);
+  }
+  await saveReminders();
+  syncReminderNotifications(savedReminder);
+  closeForm();
+  renderAll();
+  if(selectedDateKey) renderDaySheetContent();
+});
+
+document.getElementById('deleteBtn').addEventListener('click', async ()=>{
+  reminders = reminders.filter(x=>x.id!==editingId);
+  await saveReminders();
+  closeForm();
+  renderAll();
+  if(selectedDateKey) renderDaySheetContent();
+});
+
+/* ---------- notification permission UI ---------- */
+function updateBellUI(){
+  const btn = document.getElementById('bellBtn');
+  const granted = ('Notification' in window) && Notification.permission === 'granted' && notifState.enabled;
+  btn.classList.toggle('on', granted);
+  renderNoticeBanner();
+}
+
+function renderNoticeBanner(){
+  const banner = document.getElementById('noticeBanner');
+  if(!('Notification' in window)){
+    banner.innerHTML = '';
+    return;
+  }
+  if(Notification.permission === 'denied'){
+    banner.innerHTML = `<div class="notice-banner">Notifications are blocked in your browser settings, so Road to Rich can't alert you about overdue items automatically. You can still check the calendar for the red overdue mark.</div>`;
+  }else if(!notifState.enabled){
+    banner.innerHTML = `<div class="notice-banner">Tap the bell above to get notified when something's overdue and still unchecked. This only works while Road to Rich is open — keep it on your home screen and open it once a day for a reliable check.</div>`;
+  }else{
+    banner.innerHTML = '';
+  }
+}
+
+document.getElementById('bellBtn').addEventListener('click', async ()=>{
+  if(!('Notification' in window)){
+    alert("This browser doesn't support notifications.");
+    return;
+  }
+  if(notifState.enabled){
+    notifState.enabled = false;
+    await saveNotifState();
+    updateBellUI();
+    return;
+  }
+  let perm = Notification.permission;
+  if(perm === 'default'){ perm = await Notification.requestPermission(); }
+  if(perm === 'granted'){
+    notifState.enabled = true;
+    await saveNotifState();
+    checkAndNotify(true);
+  }
+  updateBellUI();
+});
+
+function checkAndNotify(force){
+  if(!notifState.enabled) return;
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const todayStr = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
+  if(!force && notifState.lastNotified === todayStr) return;
+
+  const overdue = getOverdueUnchecked();
+  if(overdue.length){
+    const body = overdue.length === 1
+      ? `${overdue[0].r.label} is overdue and not marked done yet.`
+      : `${overdue.length} reminders are overdue and not marked done: ${overdue.map(o=>o.r.label).join(', ')}.`;
+    try{ new Notification('Road to Rich — overdue reminder', { body }); }catch(e){}
+    notifState.lastNotified = todayStr;
+    saveNotifState();
+  }
+}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+loadData();
+</script>
+</body>
+</html>
